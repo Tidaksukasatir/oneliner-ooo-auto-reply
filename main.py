@@ -12,13 +12,21 @@ LINE = (
 )
 
 
+def write_entry(line: str) -> str:
+    """Write the line to entry.txt in the output directory; return its path."""
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    path = os.path.join(out_dir, "entry.txt")
+    os.makedirs(out_dir, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(line + "\n")
+    return path
+
+
 def main() -> None:
     assert 1 <= len(LINE) <= 200, len(LINE)
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    assert "\n" not in LINE, "entry must be a single line"
     try:
-        os.makedirs(out_dir, exist_ok=True)
-        with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as fh:
-            fh.write(LINE + "\n")
+        write_entry(LINE)
     except OSError:
         pass
     print(LINE)
